@@ -8,6 +8,7 @@ import { COLLECTIONS, getCollection } from "../data/collections";
 import { filterProducts } from "../data/products";
 import { ROOMS } from "../data/rooms";
 import NotFound from "./NotFound";
+import Reveal from "../components/Reveal/Reveal";
 import "./CollectionDetail.scss";
 
 export default function CollectionDetail() {
@@ -22,7 +23,7 @@ export default function CollectionDetail() {
       <header className="cd wrap">
         <div>
           <Link className="link cd__back" to="/collections"><Icon name="back" size={18} /> All collections</Link>
-          <h1 className="cd__title">{collection.name}</h1>
+          <Reveal as="h1" className="h1" key={slug}>{collection.name}</Reveal>
         </div>
         <p className="cd__tagline">{collection.tagline}</p>
       </header>
@@ -31,7 +32,7 @@ export default function CollectionDetail() {
       <section className="cd__story section wrap">
         <p className="cd__lead">{collection.story}</p>
         <div>
-          <h2 className="cd__sub">Rules of thumb</h2>
+          <h2 className="h3">Rules of thumb</h2>
           <ul className="cd__notes">{collection.notes.map((n) => <li key={n}>{n}</li>)}</ul>
         </div>
       </section>
@@ -41,7 +42,7 @@ export default function CollectionDetail() {
       </section>
 
       <section className="section wrap">
-        <h2 className="h2 cd__pieces">The pieces</h2>
+        <Reveal as="h2" className="h2 cd__pieces">The pieces</Reveal>
         <div className="pgrid pgrid--three">
           {filterProducts({ style: slug }).map((p) => <ProductCard key={p.slug} product={p} />)}
         </div>
@@ -49,7 +50,7 @@ export default function CollectionDetail() {
 
       <Link to={`/collections/${next.slug}`} className="cd__next on-dark">
         <Img name={next.image} alt="" />
-        <span className="cd__nextbody">Next collection<strong>{next.name}</strong></span>
+        <span className="cd__nextbody">Next collection<strong className="h1">{next.name}</strong><span className="btn">View More</span></span>
       </Link>
     </>
   );

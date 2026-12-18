@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import Img from "../components/Img/Img";
 import Palette from "../components/Palette/Palette";
 import PageIntro from "../components/PageIntro/PageIntro";
 import ProductCard from "../components/ProductCard/ProductCard";
 import { COLLECTIONS, getCollection } from "../data/collections";
 import { formatPrice, getProduct } from "../data/products";
+import Reveal from "../components/Reveal/Reveal";
 import "./Services.scss";
 
 const PACKAGES = [
@@ -36,7 +37,7 @@ const MOODS = {
 function Choice({ legend, name, options, value, onChange }) {
   return (
     <fieldset className="brief__group">
-      <legend>{legend}</legend>
+      <legend className="h3">{legend}</legend>
       <div>
         {options.map(([id, label]) => (
           <label key={id}>
@@ -53,9 +54,15 @@ export default function Services() {
   const [room, setRoom] = useState("Living room");
   const [style, setStyle] = useState("japandi");
   const [mood, setMood] = useState("Warm and dim");
+  const { hash } = useLocation();
   const collection = getCollection(style);
   const pieces = ROOM_CHOICES[room][style].map(getProduct);
   const total = pieces.reduce((sum, p) => sum + p.price, 0);
+
+  // This page loads on demand, so a link to #brief has to scroll once it exists.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
 
   return (
     <>
@@ -65,11 +72,11 @@ export default function Services() {
       <Img className="svc__hero" name="rooms/materials" alt="Samples of fabric, wood, stone and brass on a pale table" eager />
 
       <section className="section wrap">
-        <h2 className="h2">Three sizes of help</h2>
+        <Reveal as="h2" className="h2">Three sizes of help</Reveal>
         <div className="svc__packages">
           {PACKAGES.map((p) => (
             <article key={p.name}>
-              <h3>{p.name}</h3>
+              <h3 className="h-box">{p.name}</h3>
               <p className="svc__length">{p.length}</p>
               <p>{p.text}</p>
             </article>
@@ -77,8 +84,8 @@ export default function Services() {
         </div>
       </section>
 
-      <section className="brief section" aria-labelledby="brief-title">
-        <div className="brief__inner wrap">
+      <section id="brief" className="brief section" aria-labelledby="brief-title">
+        <div className="brief__inner wrap on-dark">
           <div className="brief__form">
             <h2 className="h2" id="brief-title">Build a room brief</h2>
             <Choice legend="Which room?" name="room" options={Object.keys(ROOM_CHOICES).map((r) => [r, r])} value={room} onChange={setRoom} />
@@ -86,7 +93,7 @@ export default function Services() {
             <Choice legend="How should it feel?" name="mood" options={Object.keys(MOODS).map((m) => [m, m])} value={mood} onChange={setMood} />
           </div>
           <div className="brief__result">
-            <p className="brief__summary" role="status">A {mood.toLowerCase()} {room.toLowerCase()} in the {collection.name} style.</p>
+            <p className="brief__summary h-box" role="status">A {mood.toLowerCase()} {room.toLowerCase()} in the {collection.name} style.</p>
             <Palette colors={collection.palette} />
             <p className="brief__tip"><strong>Try this first:</strong> {MOODS[mood]}</p>
             <div className="brief__pieces">
@@ -98,9 +105,9 @@ export default function Services() {
       </section>
 
       <section className="section section--last wrap">
-        <h2 className="h2">How it would work</h2>
+        <Reveal as="h2" className="h2">How it would work</Reveal>
         <ol className="svc__steps">
-          {STEPS.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
+          {STEPS.map(([title, text]) => <li key={title}><h3 className="h3">{title}</h3><p>{text}</p></li>)}
         </ol>
       </section>
     </>

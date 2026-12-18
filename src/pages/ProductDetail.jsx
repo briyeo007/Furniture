@@ -8,6 +8,7 @@ import { getCollection } from "../data/collections";
 import { formatPrice, getProduct, getRelated } from "../data/products";
 import { ROOMS } from "../data/rooms";
 import NotFound from "./NotFound";
+import Reveal from "../components/Reveal/Reveal";
 import "./ProductDetail.scss";
 
 const inches = (cm) => Math.round(cm / 2.54);
@@ -35,7 +36,7 @@ export default function ProductDetail() {
         <Gallery key={slug} product={product} />
 
         <div className="pd__info">
-          <h1 className="pd__name">{product.name}</h1>
+          <h1 className="pd__name h2">{product.name}</h1>
           <p className="pd__blurb">{product.blurb}</p>
           <p className="pd__price">{formatPrice(product.price)} <span>Example price. This concept piece is not for sale.</span></p>
           <WishlistButton product={product} withLabel />
@@ -60,7 +61,7 @@ export default function ProductDetail() {
       {room && (
         <section className="section wrap pd__room">
           <div className="pd__roomhead">
-            <h2 className="h2">See it in a room</h2>
+            <Reveal as="h2" className="h2">See it in a room</Reveal>
             <Link className="link" to={`/inspiration?room=${encodeURIComponent(room.type)}`}>More {room.type.toLowerCase()} ideas <Icon name="arrow" size={18} /></Link>
           </div>
           <RoomScene room={room} current={slug} sizes="92vw" />
@@ -68,7 +69,7 @@ export default function ProductDetail() {
       )}
 
       <section className="section section--last wrap">
-        <h2 className="h2 pd__related">Goes well with</h2>
+        <Reveal as="h2" className="h2 pd__related">Goes well with</Reveal>
         <div className="pgrid pgrid--four">
           {getRelated(product).map((p) => <ProductCard key={p.slug} product={p} />)}
         </div>

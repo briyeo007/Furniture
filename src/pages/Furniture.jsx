@@ -98,7 +98,7 @@ export default function Furniture() {
             {results.map((p, i) => <ProductCard key={p.slug} product={p} eager={i < 4} as="h2" />)}
           </div>
         ) : (
-          <div className="shelf__empty">
+          <div className="shelf__empty on-dark">
             <h2 className="h2">Nothing matches that yet</h2>
             <p>Try a material such as walnut, or clear the filters to see all 24 pieces.</p>
             <button type="button" className="btn" onClick={reset}>Clear filters</button>

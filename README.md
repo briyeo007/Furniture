@@ -38,6 +38,7 @@ npm run test:e2e   # browser tests against the build (needs Google Chrome)
 
 React 19, React Router, Sass and Vite.
 
+- The home page is the design reference. Its layout, type, colours and motion come from the original single page; `src/styles/global.scss` holds those values and every subpage uses them.
 - `src/data` holds all content. `site.js` also holds the metadata for every page.
 - `scripts/prerender.mjs` writes an HTML file with its own title, description and social tags for each route, plus `404.html`, `sitemap.xml` and `robots.txt`. Static hosts can then serve every URL without rewrite rules.
 - `tools/renderer` contains the Three.js scenes behind the product and room images. It is not part of the site build.

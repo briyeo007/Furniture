@@ -22,7 +22,7 @@ export default function Wishlist() {
             <div className="pgrid">{items.map((p) => <ProductCard key={p.slug} product={p} as="h2" />)}</div>
           </>
         ) : (
-          <div className="wl__empty">
+          <div className="wl__empty on-dark">
             <h2 className="h2">No saved pieces yet</h2>
             <p>Press the heart on any piece of furniture and it will wait for you here.</p>
             <Link className="btn" to="/furniture">Browse Furniture</Link>

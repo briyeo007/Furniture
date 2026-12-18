@@ -1,71 +1,84 @@
+/* Picture tiles with a translucent name plate, as in "Shop By Room" on the home page. */
 .rooms {
   display: grid;
-  gap: 40px 20px;
-  margin-top: 36px;
+  gap: 20px;
+  margin-top: 50px;
 
-  button { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; width: 100%; align-content: start; text-align: left; cursor: zoom-in; }
-  &__image { grid-column: 1 / -1; overflow: hidden; background: var(--sand); }
-  img { width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.8s ease; }
-  button:hover img { transform: scale(1.03); }
+  button { position: relative; display: block; width: 100%; text-align: left; cursor: zoom-in; }
+  &__image { display: block; overflow: hidden; background: var(--placeholder); }
+  img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
   &__item--tall img { object-position: 50% 68%; }
-  &__title { padding-top: 12px; font-family: var(--font-playfair); font-size: 20px; line-height: 1.35; }
-  &__type { padding-top: 15px; font-size: 14px; color: var(--muted); }
+
+  &__plate {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    max-width: calc(100% - 40px);
+    padding: 12px 20px 14px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+  }
+  &__title { display: block; font-family: var(--font-playfair); font-size: 24px; line-height: 1.2; }
+  &__type { display: block; margin-top: 4px; font-family: var(--font-istok); font-size: 14px; line-height: 1.3; text-align: right; }
 
   @media (min-width: 768px) {
     grid-template-columns: repeat(12, 1fr);
-    gap: 56px 24px;
-    margin-top: 48px;
 
     /* Repeating rhythm: wide + narrow, narrow + wide, half + half */
     &__item { grid-column: span 6; }
     &__item:nth-child(6n + 1), &__item:nth-child(6n + 4) { grid-column: span 7; }
     &__item:nth-child(6n + 2), &__item:nth-child(6n + 3) { grid-column: span 5; }
     &__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    &__item:last-child:nth-child(odd) img { aspect-ratio: 2 / 1; }
 
-    img { aspect-ratio: auto; height: clamp(260px, 31vw, 520px); }
+    img { aspect-ratio: auto; height: clamp(280px, 33vw, 520px); }
   }
+
+  @media (min-width: 1024px) {
+    &__title { font-size: 32px; }
+    &__type { font-size: 18px; }
+  }
+
+  @media (min-width: 1600px) { gap: 30px; }
 }
 
-.look {
+.sub .look {
   width: min(1180px, 100%);
   max-width: none;
   max-height: 100dvh;
   margin: auto;
   border: 0;
-  background: #fff;
-  color: var(--charcoal);
+  background: var(--black);
+  color: #fff;
   overflow: auto;
 
-  &::backdrop { background: rgba(20, 17, 14, 0.78); }
+  &::backdrop { background: rgba(0, 0, 0, 0.8); }
 
+  /* Limit the width, not the height: cropping would move the markers off the furniture. */
+  .scene { width: min(100%, 102vh); margin: 0 auto; }
+  .look__photo .scene > img { object-fit: contain; }
+}
+
+.look {
   &__bar {
     position: sticky;
     top: 0;
     z-index: 3;
     display: flex;
     justify-content: flex-end;
-    background: #fff;
+    background: var(--black);
 
     button { display: grid; place-items: center; width: 52px; height: 52px; }
     button:focus-visible { outline-offset: -4px; }
   }
 
-  /* Limit the width, not the height: cropping would move the markers off the furniture. */
-  .scene { width: min(100%, 102vh); margin: 0 auto; }
-  &__photo { background: var(--sand); }
-  &__photo .scene > img { object-fit: contain; }
-
   &__text {
     display: grid;
-    gap: 6px;
-    padding: 24px 24px 32px;
-
-    h2 { font-family: var(--font-playfair); font-size: 28px; line-height: 1.2; }
-    ul { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 8px; }
+    gap: 8px;
+    padding: 28px 24px 36px;
+    ul { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 10px; }
   }
 
-  &__credit { font-size: 14px; color: var(--muted); a { text-decoration: underline; } }
+  &__credit { font-size: 16px; opacity: 0.8; a { text-decoration: underline; } }
 
-  @media (min-width: 768px) { &__text { padding: 28px 36px 40px; } }
+  @media (min-width: 768px) { &__text { padding: 30px 40px 44px; } }
 }

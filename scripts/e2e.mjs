@@ -8,6 +8,7 @@ import { ALL_PATHS, SITE, getMeta } from "../src/data/site.js";
 
 const VIEWPORTS = { mobile: [390, 844], tablet: [820, 1180], desktop: [1440, 900], wide: [1920, 1080], small: [320, 640] };
 const PAGES = ["/", "/about", "/furniture", "/furniture/kumo-armchair", "/collections", "/collections/japandi", "/services", "/inspiration", "/contact", "/wishlist", "/missing-page"];
+const FONTS = ["Inter Variable", "Playfair Display", "Istok Web", "Italianno"];
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 
@@ -39,11 +40,17 @@ const go = (page, path) => page.goto(base + path, { waitUntil: "networkidle" });
 
 async function scrollThrough(page) {
   await page.evaluate(async () => {
+    // Reveals replay when you come back to them, so note which ones have run.
+    const note = () => document.querySelectorAll(".visible").forEach((el) => { el.dataset.seen = ""; });
     for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.35) {
       scrollTo(0, y);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      note();
     }
+    await new Promise((r) => setTimeout(r, 150));
+    note();
   });
+  await page.addStyleTag({ content: ".anim-text, .anim-scale, .anim-slide-left, .anim-slide-right { opacity: 1 !important; transform: none !important; transition: none !important; }" });
   // Images inside sliders stay lazy until swiped to, so ask for all of them.
   await page.evaluate(() => document.querySelectorAll("img").forEach((i) => { i.loading = "eager"; }));
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
@@ -52,6 +59,7 @@ async function scrollThrough(page) {
 // 1. Every page at every size: layout, images, headings, errors.
 async function layout([name, size]) {
   const { page, errors, context } = await open(size);
+  let home;
   for (const path of PAGES) {
     errors.length = 0;
     await go(page, path);
@@ -62,7 +70,7 @@ async function layout([name, size]) {
       broken: [...document.images].filter((i) => i.checkVisibility() && i.naturalWidth === 0).map((i) => i.currentSrc || i.src),
       noAlt: document.querySelectorAll("img:not([alt])").length,
       h1: document.querySelectorAll("h1").length,
-      hidden: [...document.querySelectorAll("[class*='anim-']")].filter((el) => !el.classList.contains("visible")).length,
+      hidden: [...document.querySelectorAll("[class*='anim-']")].filter((el) => !("seen" in el.dataset)).length,
       unnamed: [...document.querySelectorAll("a, button")].filter((el) => !(el.getAttribute("aria-label") || el.textContent.trim())).length,
       deadLinks: [...document.querySelectorAll("a")].filter((a) => !a.getAttribute("href") || a.getAttribute("href") === "#").length,
       cut: [...document.querySelectorAll("main h1, main h2, main h3, main p, main .btn")].filter((el) => {
@@ -70,12 +78,26 @@ async function layout([name, size]) {
         return b.width > 0 && el.checkVisibility() && !el.closest(".slider, .blind, dialog") && !el.classList.contains("blind") && (b.left < -1 || b.right > innerWidth + 1);
       }).map((el) => el.textContent.slice(0, 30)),
       footer: document.querySelector("footer").innerText,
+      style: (() => {
+        const look = (selector) => [...new Set([...document.querySelectorAll(selector)].filter((el) => el.checkVisibility()).map((el) => { const c = getComputedStyle(el); return [c.fontFamily.split(",")[0], c.fontSize, c.fontWeight, c.backgroundColor, c.color, el.offsetHeight].join(); }))];
+        return {
+          fonts: [...new Set([...document.querySelectorAll("body *")].filter((el) => el.checkVisibility() && el.innerText?.trim()).map((el) => getComputedStyle(el).fontFamily.split(",")[0].replaceAll('"', "")))],
+          buttons: look("main .btn:not(.btn--ghost), main .about__btn"),
+          titles: look("main .h2, main .sbs__title").map((t) => t.split(",").slice(0, 3).join()),
+          frame: look(".header__inner, .footer__connect, .footer__copy").join("|"),
+        };
+      })(),
     }));
     check(`${label} no horizontal scroll`, r.overflow <= 0, r.overflow);
     check(`${label} no cut-off text`, r.cut.length === 0, r.cut.join("|"));
     check(`${label} images load`, r.broken.length === 0, r.broken.join(" "));
     check(`${label} alt, h1, names, links`, r.noAlt === 0 && r.h1 === 1 && r.unnamed === 0 && r.deadLinks === 0, JSON.stringify([r.noAlt, r.h1, r.unnamed, r.deadLinks]));
-    check(`${label} reveal animations finish`, r.hidden === 0, r.hidden);
+    check(`${label} every reveal runs`, r.hidden === 0, r.hidden);
+    if (path === "/") home = r.style;
+    check(`${label} uses only the home page typefaces`, r.style.fonts.every((f) => FONTS.includes(f)), r.style.fonts.join());
+    check(`${label} buttons match home`, r.style.buttons.every((b) => home.buttons.includes(b)), [r.style.buttons, home.buttons].join(" vs "));
+    check(`${label} section titles match home`, r.style.titles.every((t) => home.titles.includes(t)), [r.style.titles, home.titles].join(" vs "));
+    check(`${label} header and footer match home`, r.style.frame === home.frame, [r.style.frame, home.frame].join(" vs "));
     check(`${label} footer notices`, r.footer.includes(SITE.credit) && r.footer.includes(SITE.disclaimer));
     check(`${label} no console errors`, errors.length === 0, errors.join(" | "));
     if (shots) {
@@ -97,7 +119,7 @@ async function routes() {
       title: document.title,
       canonical: document.querySelector("link[rel=canonical]").href,
       h1: document.querySelector("h1").textContent,
-      links: [...document.querySelectorAll("a[href^='/']")].map((a) => a.getAttribute("href").split("?")[0]),
+      links: [...document.querySelectorAll("a[href^='/']")].map((a) => a.getAttribute("href").split(/[?#]/)[0]),
     }));
     meta.links.forEach((l) => links.add(l));
     check(`route ${path}`, meta.title === getMeta(path).title && meta.canonical === SITE.url + path && !meta.h1.includes("empty"), JSON.stringify(meta.title));
@@ -155,7 +177,7 @@ async function catalogue() {
   await page.getByRole("heading", { level: 1, name: "Kumo Armchair" }).waitFor();
   check("new page starts at top", (await page.evaluate(() => scrollY)) === 0);
   check("focus moves to new page", (await page.evaluate(() => document.activeElement.id)) === "main");
-  check("active menu on detail page", (await page.locator(".header__link.active").textContent()) === "Furniture");
+  check("active menu on detail page", (await page.locator(".header__nav-link.active").textContent()) === "Furniture");
   await page.goBack();
   await page.locator(".pcard").first().waitFor();
   await page.waitForFunction(() => Math.abs(scrollY - 300) < 5, null, { timeout: 5000 }).catch(() => {});
@@ -175,7 +197,7 @@ async function features() {
   check("header count", (await page.locator(".header__count").textContent()) === "2");
   await page.reload({ waitUntil: "networkidle" });
   check("wishlist survives refresh", (await page.getByRole("button", { name: "Save Kumo Armchair to wishlist" }).getAttribute("aria-pressed")) === "true");
-  await page.locator(".header__tool").click();
+  await page.locator(".header__user").click();
   await page.getByRole("heading", { level: 1, name: "Wishlist" }).waitFor();
   check("wishlist page", (await page.locator(".pcard").count()) === 2 && (await page.locator(".wl__bar").textContent()).includes("$2,730"));
   await page.getByRole("button", { name: "Save Kumo Armchair to wishlist" }).click();
@@ -243,13 +265,19 @@ async function mobile() {
   await page.keyboard.press("Escape");
   check("escape closes menu", (await menu.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement.className.includes("header__menu"))));
   await menu.click();
-  await page.locator(".header__link", { hasText: "Collections" }).click();
+  await page.locator(".header__nav-link", { hasText: "Collections" }).click();
   await page.getByRole("heading", { level: 1, name: "Four ways to live" }).waitFor();
   check("menu closes after navigation", (await menu.getAttribute("aria-expanded")) === "false" && !(await page.evaluate(() => document.documentElement.classList.contains("no-scroll"))));
   await go(page, "/");
-  await page.locator(".hero__dots button").nth(2).click();
-  await page.waitForFunction(() => document.querySelector(".hero__track").scrollLeft > 700);
-  check("slider dots", (await page.locator(".hero__dots button").nth(2).getAttribute("aria-current")) === "true");
+  await page.locator(".hero__dot").nth(2).click();
+  await page.waitForFunction(() => document.querySelector(".hero__track").scrollLeft > 600);
+  check("slider dots", (await page.locator(".hero__dot").nth(2).getAttribute("aria-current")) === "true");
+  await go(page, "/");
+  await page.locator(".careers__btn").scrollIntoViewIfNeeded();
+  await page.locator(".careers__btn").click();
+  await page.locator("#brief").waitFor();
+  await page.waitForFunction(() => Math.abs(document.querySelector("#brief-title").getBoundingClientRect().top) < innerHeight, null, { timeout: 5000 }).catch(() => {});
+  check("room brief link lands on the brief", await page.locator("#brief-title").evaluate((el) => { const t = el.getBoundingClientRect().top; return t > 85 && t < innerHeight; }));
   check("mobile without errors", errors.length === 0, errors.join(" | "));
   await context.close();
 

@@ -32,7 +32,7 @@ function render(meta) {
 
 // The home page hero is the largest image on first load, so fetch it early.
 const base = template.match(/src="([^"]*)assets\//)[1];
-const hero = [640, 1080, 1680].map((w) => `${base}images/rooms/hero-${w}.webp ${w}w`).join(", ");
+const hero = [640, 1080, 2000].map((w) => `${base}images/rooms/hero-${w}.webp ${w}w`).join(", ");
 const preloadHero = (html) => html.replace("</head>", `  <link rel="preload" as="image" type="image/webp" imagesrcset="${hero}" imagesizes="100vw" fetchpriority="high" />\n  </head>`);
 
 function write(file, content) {

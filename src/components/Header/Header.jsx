@@ -14,64 +14,65 @@ export default function Header() {
 
   useEffect(() => {
     if (!isOpen) return;
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const close = () => setIsOpen(false);
     const onKey = (e) => {
       if (e.key === "Escape") {
-        close();
+        setIsOpen(false);
         toggle.current?.focus();
       }
       if (e.key !== "Tab") return;
-      const items = [...header.current.querySelectorAll("a, button")];
-      const edge = e.shiftKey ? items[0] : items.at(-1);
-      if (document.activeElement !== edge) return;
+      // The logo sits behind the open panel, so it is left out of the loop.
+      const items = [...header.current.querySelectorAll(".header__icons a, button, .header__nav a")].filter((el) => el.checkVisibility());
+      const at = items.indexOf(document.activeElement);
+      const next = at < 0 ? 0 : (at + (e.shiftKey ? -1 : 1) + items.length) % items.length;
       e.preventDefault();
-      (e.shiftKey ? items.at(-1) : items[0]).focus();
+      items[next].focus();
     };
     document.addEventListener("keydown", onKey);
-    desktop.addEventListener("change", close);
     document.documentElement.classList.add("no-scroll");
     return () => {
       document.removeEventListener("keydown", onKey);
-      desktop.removeEventListener("change", close);
       document.documentElement.classList.remove("no-scroll");
     };
   }, [isOpen]);
 
   return (
-    <header className={`header ${isOpen ? "header--open" : ""}`} ref={header}>
-      <div className="header__inner wrap">
-        <Link to="/" className="wordmark" aria-label="LIVING SPACES, home">LIVING SPACES</Link>
-
-        <nav id="site-nav" className="header__nav" aria-label="Main">
-          <ul className="header__list">
-            {NAV.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} className="header__link" onClick={() => setIsOpen(false)}>{item.label}</NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="header__tools">
-          <NavLink to="/wishlist" className="header__tool" aria-label={`Wishlist, ${count} ${count === 1 ? "item" : "items"}`}>
-            <Icon name="heart" size={24} />
+    <header className={`header ${isOpen ? "header--menu-open" : ""}`} ref={header}>
+      <div className="header__inner">
+        <div className="header__logo">
+          <Link to="/"><span className="blind">LIVING SPACES, home</span></Link>
+        </div>
+        <div className="header__icons">
+          <Link to="/wishlist" className="header__user" aria-label={`Wishlist, ${count} ${count === 1 ? "item" : "items"}`}>
+            <Icon name="heart" size={34} />
             {count > 0 && <span className="header__count" aria-hidden="true">{count}</span>}
-          </NavLink>
+          </Link>
           <button
             type="button"
             ref={toggle}
-            className="header__menu"
+            className={`header__menu ${isOpen ? "header__menu--open" : ""}`}
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
             aria-controls="site-nav"
             onClick={() => setIsOpen(!isOpen)}
           >
-            <span /><span /><span />
+            <span className="header__menu-bar" />
+            <span className="header__menu-bar" />
           </button>
         </div>
       </div>
-      <div className="header__overlay" onClick={() => setIsOpen(false)} />
+
+      <nav id="site-nav" className={`header__nav ${isOpen ? "header__nav--open" : ""}`} aria-label="Main">
+        <ul className="header__nav-list">
+          {NAV.map((item) => (
+            <li key={item.to} className="header__nav-item">
+              <NavLink to={item.to} className="header__nav-link" onClick={() => setIsOpen(false)}>
+                {item.label}{item.to === "/wishlist" && count > 0 ? ` (${count})` : ""}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className={`header__overlay ${isOpen ? "header__overlay--open" : ""}`} onClick={() => setIsOpen(false)} />
     </header>
   );
 }

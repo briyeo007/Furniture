@@ -21,7 +21,7 @@ export default function Layout() {
       <a className="skip" href="#main">Skip to content</a>
       <Seo pathname={pathname} />
       <Header key={pathname} />
-      <main id="main" ref={main} tabIndex={-1}>
+      <main id="main" ref={main} tabIndex={-1} className={pathname === "/" ? "home" : "sub"}>
         <Outlet />
       </main>
       <Footer />

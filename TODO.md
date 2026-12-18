@@ -38,7 +38,14 @@ Branch: `feature/living-spaces-expansion`. Not merged into `main` and not deploy
 - [x] Page metadata, sitemap, robots.txt and per-route HTML
 - [x] Keyboard use, focus handling, alt text, reduced motion
 - [x] Responsive WebP images with lazy loading
-- [x] Browser tests at five screen sizes (466 checks passing)
+- [x] Browser tests at five screen sizes (687 checks passing)
+
+## Design alignment (home page is the reference)
+- [x] Restore the original home page layout, type, colours and motion from `main`
+- [x] Replace only unlicensed or missing images and copy that could pass for the real retailer
+- [x] Load the same four typefaces and weights as the original
+- [x] Restyle every subpage with the home page's type scale, boxes, buttons, spacing and reveals
+- [x] Compare home with `main` at 390, 820, 1440 and 1920 px
 
 ## Before going live (needs Brian)
 - [ ] Review the branch preview

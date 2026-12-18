@@ -6,6 +6,7 @@ import PageIntro from "../components/PageIntro/PageIntro";
 import RoomScene from "../components/RoomScene/RoomScene";
 import { getProduct } from "../data/products";
 import { ROOMS, ROOM_TYPES } from "../data/rooms";
+import Reveal from "../components/Reveal/Reveal";
 import "./Furniture.scss";
 import "./Inspiration.scss";
 
@@ -48,18 +49,20 @@ export default function Inspiration() {
 
         <ul className="rooms">
           {rooms.map((r, i) => (
-            <li key={r.id} className={`rooms__item ${r.id === "photo-side-table" ? "rooms__item--tall" : ""}`}>
+            <Reveal as="li" type="scale" threshold={0.1} key={r.id} className={`rooms__item ${r.id === "photo-side-table" ? "rooms__item--tall" : ""}`}>
               <button type="button" onClick={() => open(i)} aria-haspopup="dialog">
                 <span className="rooms__image"><Img name={r.image} alt={r.alt} sizes="(min-width: 1024px) 60vw, 92vw" eager={i < 2} /></span>
-                <span className="rooms__title">{r.title}</span>
-                <span className="rooms__type">{r.type}</span>
+                <span className="rooms__plate">
+                  <span className="rooms__title">{r.title}</span>
+                  <span className="rooms__type">{r.type}</span>
+                </span>
               </button>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </section>
 
-      <dialog ref={dialog} className="look" aria-labelledby="look-title" onKeyDown={onKeyDown} onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+      <dialog ref={dialog} className="look on-dark" aria-labelledby="look-title" onKeyDown={onKeyDown} onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
         <div className="look__inner">
           <div className="look__bar">
             <button type="button" aria-label="Previous room" onClick={() => step(-1)}><Icon name="back" /></button>
@@ -68,7 +71,7 @@ export default function Inspiration() {
           </div>
           <div className={room.spots ? "" : "look__photo"}><RoomScene key={room.id} room={room} sizes="(min-width: 1024px) 70vw, 100vw" /></div>
           <div className="look__text">
-            <h2 id="look-title">{room.title}</h2>
+            <h2 id="look-title" className="h-box">{room.title}</h2>
             <p>{room.text}</p>
             {room.spots && (
               <ul>

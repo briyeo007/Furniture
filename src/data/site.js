@@ -25,6 +25,7 @@ export const NAV = [
   { label: "Services", to: "/services" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
+  { label: "Wishlist", to: "/wishlist" },
 ];
 
 const SUFFIX = "LIVING SPACES Redesign Portfolio";

@@ -3,9 +3,9 @@ import About from "../components/About/About";
 import ShopByStyle from "../components/ShopByStyle/ShopByStyle";
 import FeatureCollection from "../components/FeatureCollection/FeatureCollection";
 import OurHome from "../components/OurHome/OurHome";
-import Materials from "../components/Materials/Materials";
-import BrowseByRoom from "../components/BrowseByRoom/BrowseByRoom";
-import MakerBand from "../components/MakerBand/MakerBand";
+import Careers from "../components/Careers/Careers";
+import ShopByCollection from "../components/ShopByCollection/ShopByCollection";
+import Support from "../components/Support/Support";
 
 export default function Home() {
   return (
@@ -15,9 +15,9 @@ export default function Home() {
       <ShopByStyle />
       <FeatureCollection />
       <OurHome />
-      <Materials />
-      <BrowseByRoom />
-      <MakerBand />
+      <Careers />
+      <ShopByCollection />
+      <Support />
     </>
   );
 }

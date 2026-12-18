@@ -1,4 +1,4 @@
 .wl {
-  &__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-  &__empty { padding: 88px 24px; background: var(--cream); text-align: center; p { margin: 14px 0 30px; } }
+  &__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 36px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  &__empty { padding: 90px 24px; background: var(--black); text-align: center; p { margin: 14px 0 30px; } }
 }

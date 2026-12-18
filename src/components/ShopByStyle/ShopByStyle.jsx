@@ -6,35 +6,42 @@ import useScrollAnimation from "../../hooks/useScrollAnimation";
 import useSlider from "../../hooks/useSlider";
 import "./ShopByStyle.scss";
 
-const PIECES = {
-  "modern-traditional": "products/wren-loveseat-1",
-  japandi: "products/kiri-slatted-cabinet-1",
-  "mid-century": "products/ines-lounge-chair-1",
-  "soft-minimal": "products/kumo-armchair-1",
+// id keeps the staggered offsets of the original four slides.
+const SLIDES = {
+  "modern-traditional": { id: "modern-traditional", image: "rooms/dining-traditional", alt: "Black ladder-back chairs around a dark trestle table" },
+  japandi: { id: "japandi", image: "rooms/living-japandi", alt: "Pale oak daybed and low slatted table under a framed print" },
+  "mid-century": { id: "midcentury", image: "rooms/living-midcentury", alt: "Walnut sideboard with a vase of branches and a lamp" },
+  "soft-minimal": { id: "community", image: "rooms/living-soft", alt: "Ivory bouclé sofa beside a travertine table" },
 };
 
 export default function ShopByStyle() {
-  const [animRef, isVisible] = useScrollAnimation();
-  const { ref, active, goTo, trackProps } = useSlider(COLLECTIONS.length);
+  const [animRef, isVisible] = useScrollAnimation({ threshold: 0.2 });
+  const { ref, active, goTo, trackProps } = useSlider(COLLECTIONS.length, { nested: true });
 
   return (
-    <section className="sbs section wrap" ref={animRef}>
-      <h2 className={`h2 anim-text ${isVisible ? "visible" : ""}`}>Explore by Style</h2>
-      <ul className="sbs__track slider" ref={ref} {...trackProps}>
-        {COLLECTIONS.map((c, i) => (
-          <li className={`sbs__slide anim-text delay-${i + 1} ${isVisible ? "visible" : ""}`} key={c.slug}>
-            <Link to={`/collections/${c.slug}`} className="sbs__card">
-              <h3 className="sbs__label">{c.name}</h3>
-              <div className="sbs__image"><Img name={PIECES[c.slug]} alt="" sizes="(min-width: 1280px) 330px, (min-width: 768px) 45vw, 85vw" /></div>
-              <div className="sbs__content">
-                <p>{c.intro}</p>
-                <span className="link">View collection</span>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Dots className="sbs__dots" labels={COLLECTIONS.map((c) => c.name)} active={active} onSelect={goTo} />
+    <section className="sbs" ref={animRef}>
+      <div className="sbs__inner">
+        <h2 className={`sbs__title anim-text ${isVisible ? "visible" : ""}`}>Shop By Style</h2>
+
+        <div className="sbs__slider slider" ref={ref} {...trackProps}>
+          <ul className="sbs__track">
+            {COLLECTIONS.map(({ slug, name, intro }) => (
+              <li className={`sbs__slide sbs__slide--${SLIDES[slug].id}`} key={slug}>
+                <h3 className="sbs__label">{name}</h3>
+                <div className="sbs__main">
+                  <Img className="sbs__image" name={SLIDES[slug].image} alt={SLIDES[slug].alt} sizes="(min-width: 768px) 700px, 460px" />
+                  <div className="sbs__content">
+                    <p className="sbs__desc">{intro}</p>
+                    <Link to={`/collections/${slug}`} className="sbs__link" aria-label={`View now: the ${name} collection`}>View Now</Link>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <Dots block="sbs" labels={COLLECTIONS.map((c) => c.name)} active={active} onSelect={goTo} />
+      </div>
     </section>
   );
 }
