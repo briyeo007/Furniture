@@ -63,25 +63,25 @@
   &__image {
     width: 100%;
     height: 306px;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    object-fit: cover;
+    object-position: center;
 
     &--modern-traditional {
-      background-image: url("/images/style-modern-traditional.png");
-    }
-
-    &--midcentury {
-      background-image: url("/images/style-midcentury.png");
+      object-position: 62% center;
     }
 
     &--japandi {
-      background-image: url("/images/style-japandi.png");
+      object-position: 36% center;
+    }
+
+    &--midcentury {
+      object-position: 44% center;
     }
 
     &--community {
-      background-image: url("/images/style-crypton.png");
+      object-position: 28% center;
     }
+
   }
 
   &__content {
@@ -223,18 +223,6 @@
       }
     }
 
-     &--japandi {
-        margin-top: 208px;
-      }
-
-      &--midcentury {
-        margin-top: 83px;
-      }
-
-      &--community {
-        margin-top: 159px;
-      }
-
     &__slide {
       flex: 0 0 420px;
       width: 420px;
@@ -249,4 +237,3 @@
     }
   }
 }
-

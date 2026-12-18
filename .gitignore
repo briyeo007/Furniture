@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Renderer output
+tools/renderer/out
+tools/renderer/bundle.js

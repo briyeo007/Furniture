@@ -1,0 +1,17 @@
+.intro {
+  padding-top: 60px;
+  padding-bottom: 50px;
+
+  &__text { max-width: 58ch; margin-top: 24px; }
+
+  @media (min-width: 1024px) {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 40px;
+    align-items: end;
+    padding-top: 100px;
+    padding-bottom: 70px;
+
+    &__text { margin: 0 0 10px; }
+  }
+}

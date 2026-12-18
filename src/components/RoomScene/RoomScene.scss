@@ -1,0 +1,59 @@
+.scene {
+  position: relative;
+  > img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+}
+
+.sub .spot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  color: #fff;
+
+  &__dot {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    background: rgba(0, 0, 0, 0.6);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  &__label {
+    position: absolute;
+    top: 50%;
+    left: 42px;
+    padding: 8px 14px;
+    background: var(--box);
+    font-size: 16px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-6px, -50%);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+
+    span { margin-left: 8px; opacity: 0.8; }
+  }
+
+  &--left .spot__label { left: auto; right: 42px; }
+  &--current .spot__dot { background: #fff; color: #000; }
+
+  &:hover, &:focus-visible { z-index: 2; }
+  &:hover .spot__dot { background: #fff; color: #000; }
+  &:hover .spot__label, &:focus-visible .spot__label { opacity: 1; transform: translate(0, -50%); }
+  &:focus-visible { outline-color: #fff; border-radius: 50%; }
+
+  @media (max-width: 599px) {
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+
+    .spot__dot { width: 22px; height: 22px; }
+    .spot__dot .icon { width: 11px; height: 11px; }
+    .spot__label { display: none; }
+  }
+}

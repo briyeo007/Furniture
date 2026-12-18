@@ -1,0 +1,26 @@
+.ct {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 50px;
+  padding-top: 60px;
+
+  &__lead { max-width: 48ch; margin: 24px 0 36px; }
+
+  &__card {
+    border-top: 1px solid var(--line);
+    div { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    dt { color: var(--gray); }
+    .link { font-size: 16px; }
+    dd { font-weight: 500; color: #000; overflow-wrap: anywhere; }
+  }
+
+  &__btn { margin-top: 36px; }
+  &__image { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
+  &__help { display: grid; gap: 36px; margin-top: 50px; .h3 { margin-bottom: 10px; } }
+
+  &__note { display: grid; gap: 12px; padding: 44px 28px; background: var(--black); }
+
+  @media (min-width: 768px) { &__help { grid-template-columns: repeat(3, 1fr); gap: 20px; } &__note { padding: 60px; } }
+  @media (min-width: 1024px) { grid-template-columns: 1.3fr 1fr; gap: 90px; align-items: center; padding-top: 100px; &__help p { max-width: 36ch; } }
+}

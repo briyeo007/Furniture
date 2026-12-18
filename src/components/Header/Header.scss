@@ -22,7 +22,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      background: url("/images/logo.png") no-repeat center / contain;
+      background: url("/images/ui/logo.svg") no-repeat center / contain;
     }
   }
 
@@ -47,14 +47,28 @@
     display: none;
     width: 34px;
     height: 30px;
-    background-image: url("/images/icon-user.png");
+    position: relative;
+    color: #111;
   }
 
   &__menu {
     width: 34px;
     height: 24px;
-    background-image: url("/images/icon-menu.png");
+
+    /* Larger touch area than the drawn icon */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -11px -6px;
+    }
+
+    background-image: url("/images/ui/icon-menu.svg");
     position: relative;
+  }
+
+  &__user .icon {
+    display: block;
+    margin-top: -2px;
   }
 
   &__menu-bar {
@@ -84,14 +98,6 @@
       }
     }
   }
-}
-
-.blind {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
 }
 
 @media (min-width: 768px) {
@@ -130,6 +136,7 @@
     right: 0;
     width: 70%;
     height: 100%;
+    overflow-y: auto;
     background: rgba(0, 0, 0, 0.85);
     display: flex;
     align-items: center;
@@ -176,7 +183,6 @@
     font-size: 18px;
     font-weight: 500;
     color: #fff;
-    text-decoration: none;
     text-transform: uppercase;
     letter-spacing: 2px;
     transition: color 0.2s ease;
@@ -186,9 +192,35 @@
     }
   }
 
-  &--menu-open &__inner {
+  /* The open panel covers the logo; only the icons stay above it. */
+  &--menu-open &__icons {
     position: relative;
     z-index: 101;
+  }
+
+  &--menu-open &__user {
+    color: #fff;
+  }
+
+  &__nav-link.active {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 8px;
+  }
+
+  &__count {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    min-width: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: #4a3a3a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
   }
 
   &__overlay {

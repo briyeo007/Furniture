@@ -1,31 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function useScrollAnimation(options = {}) {
+// Reveals an element when `threshold` of it is on screen and plays again each
+// time the visitor returns to it. It is only reset once it is well outside the
+// viewport, so nothing disappears while it is still being looked at.
+export default function useScrollAnimation({ threshold = 0.1 } = {}) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      {
-        threshold: options.threshold || 0.1,
-        rootMargin: options.rootMargin || "0px",
-      }
-    );
-
-    observer.observe(element);
-
+    const show = new IntersectionObserver(([entry]) => entry.isIntersecting && setIsVisible(true), { threshold });
+    const reset = new IntersectionObserver(([entry]) => !entry.isIntersecting && setIsVisible(false), { rootMargin: "120px" });
+    show.observe(element);
+    reset.observe(element);
     return () => {
-      if (element) {
-        observer.unobserve(element);
-      }
+      show.disconnect();
+      reset.disconnect();
     };
-  }, [options.threshold, options.rootMargin]);
+  }, [threshold]);
 
   return [ref, isVisible];
 }
