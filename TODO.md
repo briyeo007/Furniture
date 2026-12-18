@@ -1,6 +1,6 @@
 # Living Spaces expansion
 
-Branch: `feature/living-spaces-expansion`. Not merged into `main` and not deployed to production.
+Released as 2.0.0 on 18 December 2026. `feature/living-spaces-expansion` is merged into `main` and live at https://www.ungjunliving.com/.
 
 ## Analysis and backup
 - [x] Review structure, stack, styles, images, animation, Git state and hosting
@@ -47,7 +47,13 @@ Branch: `feature/living-spaces-expansion`. Not merged into `main` and not deploy
 - [x] Restyle every subpage with the home page's type scale, boxes, buttons, spacing and reveals
 - [x] Compare home with `main` at 390, 820, 1440 and 1920 px
 
-## Before going live (needs Brian)
-- [ ] Review the branch preview
-- [ ] Merge into `main` to deploy
+## Release
+- [x] Design and feature review by Brian
+- [x] Rollback point: tag `pre-expansion-v1` (commit `ef6858b`) and local backups in `../_backup`
+- [x] Install, lint, build and test from a fresh clone (687 checks passing)
+- [x] Merge into `main` (`72c8ca2`) and deploy to production on Vercel
+- [x] Run the same tests against the live site, with hosting checks (728 checks passing)
+
+## Still open
+- [ ] Check in Safari and on a real phone; automated tests use Chrome only
 - [ ] Decide whether to add a public email address; none was found in the original project
