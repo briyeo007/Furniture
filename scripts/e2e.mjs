@@ -8,6 +8,8 @@ import { ALL_PATHS, SITE, getMeta } from "../src/data/site.js";
 
 const VIEWPORTS = { mobile: [390, 844], tablet: [820, 1180], desktop: [1440, 900], wide: [1920, 1080], small: [320, 640] };
 const PAGES = ["/", "/about", "/furniture", "/furniture/kumo-armchair", "/collections", "/collections/japandi", "/services", "/inspiration", "/contact", "/wishlist", "/missing-page"];
+// A real host answers these with status 404, which is correct and not an error.
+const MISSING = ["/missing-page", "/furniture/not-a-product"];
 const FONTS = ["Inter Variable", "Playfair Display", "Istok Web", "Italianno"];
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
@@ -30,9 +32,10 @@ async function open(size, options = {}) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, ...options });
   const page = await context.newPage();
   const errors = [];
-  page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
+  const expected = (url) => MISSING.some((path) => url === base + path);
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && !expected(m.location().url) && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  page.on("response", (r) => r.status() >= 400 && !expected(r.url()) && errors.push(`${r.status()} ${r.url()}`));
   return { page, errors, context };
 }
 
@@ -107,6 +110,21 @@ async function layout([name, size]) {
     }
   }
   await context.close();
+}
+
+// A deployed site must also send the right status, HTML and headers.
+async function hosting() {
+  if (!process.env.BASE) return;
+  for (const path of ALL_PATHS) {
+    const r = await fetch(base + path);
+    const html = await r.text();
+    check(`host ${path}`, r.status === 200 && html.includes(`<title>${getMeta(path).title.replace(/&/g, "&amp;")}</title>`), r.status);
+  }
+  for (const path of MISSING) check(`host 404 ${path}`, (await fetch(base + path)).status === 404);
+  const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
+  check("host sitemap", sitemap.includes(`${SITE.url}/furniture/kumo-armchair`));
+  check("host robots", (await (await fetch(`${base}/robots.txt`)).text()).includes("Sitemap:"));
+  check("host social image", (await fetch(`${base}/og-image.jpg`)).headers.get("content-type") === "image/jpeg");
 }
 
 // 2. Every route (all products and collections) renders with the right metadata.
@@ -293,7 +311,7 @@ async function mobile() {
 }
 
 try {
-  const jobs = [...Object.entries(VIEWPORTS).map((v) => layout(v)), routes(), catalogue(), features(), mobile()];
+  const jobs = [...Object.entries(VIEWPORTS).map((v) => layout(v)), hosting(), routes(), catalogue(), features(), mobile()];
   (await Promise.allSettled(jobs)).forEach((r) => r.status === "rejected" && check("test run", false, r.reason.message));
 } finally {
   await browser.close();

@@ -32,7 +32,14 @@ npm run build      # production build + one HTML file per route
 npm run preview    # serve the production build
 npm run lint
 npm run test:e2e   # browser tests against the build (needs Google Chrome)
+BASE=https://www.ungjunliving.com npm run test:e2e   # the same tests against the live site
 ```
+
+## Deploy and roll back
+
+Vercel deploys `main` to https://www.ungjunliving.com/ and builds a preview for every other branch.
+
+The tag `pre-expansion-v1` marks the one-page version that was live before 2.0.0. To go back, promote that earlier deployment in Vercel (Deployments, then Promote to Production), or revert the merge commit on `main` with `git revert -m 1 <merge commit>` and push.
 
 ## How it is built
 
