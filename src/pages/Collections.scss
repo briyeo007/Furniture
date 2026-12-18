@@ -1,0 +1,30 @@
+.panel {
+  &__image img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+
+  &__body {
+    position: relative;
+    margin: -56px 24px 72px 0;
+    padding: 32px var(--section-padding) 8px;
+    background: #fff;
+  }
+
+  &__name { font-family: var(--font-playfair); font-size: clamp(36px, 4vw, 60px); line-height: 1.05; }
+  &__tagline { margin: 10px 0 18px; font-family: var(--font-playfair); font-size: 20px; font-style: normal; color: var(--ochre); }
+  .palette { margin: 26px 0 18px; }
+
+  @media (min-width: 1024px) {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: end;
+    margin-bottom: 110px;
+
+    &__image { grid-column: 1 / 9; grid-row: 1; }
+    &__body { grid-column: 8 / 13; grid-row: 1; margin: 0; padding: 52px var(--section-padding) 0 56px; transform: none; }
+
+    &:nth-child(even) {
+      .panel__image { grid-column: 5 / 13; }
+      .panel__body { grid-column: 1 / 6; padding: 52px 56px 0 var(--section-padding); }
+    }
+    &:last-child { margin-bottom: 0; }
+  }
+}

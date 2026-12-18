@@ -1,0 +1,60 @@
+.scene {
+  position: relative;
+  > img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+}
+
+.spot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+
+  &__dot {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--charcoal);
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.35);
+    transition: transform 0.25s, background 0.25s, color 0.25s;
+  }
+
+  &__label {
+    position: absolute;
+    top: 50%;
+    left: 42px;
+    padding: 7px 14px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-6px, -50%);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+
+    span { margin-left: 8px; font-weight: 400; color: var(--muted); }
+  }
+
+  &--left &__label { left: auto; right: 42px; }
+  &--current &__dot { background: var(--charcoal); color: #fff; }
+
+  &:hover, &:focus-visible { z-index: 2; }
+  &:hover &__dot { transform: scale(1.15); }
+  &:hover &__label, &:focus-visible &__label { opacity: 1; transform: translate(0, -50%); }
+  &:focus-visible { outline-color: #fff; border-radius: 50%; }
+
+  @media (max-width: 599px) {
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+
+    &__dot { width: 20px; height: 20px; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35); }
+    &__dot .icon { width: 11px; height: 11px; }
+    &__label { display: none; }
+  }
+}

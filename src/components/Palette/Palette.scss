@@ -1,0 +1,10 @@
+.palette {
+  display: flex;
+
+  li { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
+  i { display: block; height: 44px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
+  span { display: block; padding-right: 6px; }
+
+  &--large i { height: clamp(90px, 13vw, 190px); }
+  &--large li { font-size: 15px; }
+}

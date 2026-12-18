@@ -1,0 +1,30 @@
+.intro {
+  padding-top: 48px;
+  padding-bottom: 36px;
+
+  &__title {
+    font-family: var(--font-playfair);
+    font-size: clamp(42px, 6.4vw, 92px);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  &__text {
+    max-width: 58ch;
+    margin-top: 20px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  @media (min-width: 1024px) {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 40px;
+    align-items: end;
+    padding-top: 88px;
+    padding-bottom: 56px;
+
+    &__text { margin: 0 0 10px; font-size: 18px; }
+  }
+}

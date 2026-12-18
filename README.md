@@ -1,18 +1,45 @@
-# React + Vite
+# LIVING SPACES: an interior redesign portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Live site: https://www.ungjunliving.com/
 
-Currently, two official plugins are available:
+Designed & Developed by Brian Ungjun Yeo.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+This is an independent, non-commercial portfolio project and is not affiliated with Living Spaces.
 
-## React Compiler
+It began as a one-page web publishing class project and is now a multi-page site with a fictional furniture catalogue, style collections, a room gallery and a design service concept.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Pages
 
-Note: This will impact Vite dev & build performances.
+| Path | Page |
+| --- | --- |
+| `/` | Home |
+| `/about` | Project story and design system |
+| `/furniture` | Catalogue with search, category, style and sort |
+| `/furniture/:slug` | Product detail, gallery with zoom, related pieces |
+| `/collections`, `/collections/:slug` | Four style collections |
+| `/services` | Fictional studio and an interactive room brief |
+| `/inspiration` | Room gallery with furniture hotspots |
+| `/contact` | About the maker |
+| `/wishlist` | Saved pieces (LocalStorage) |
+| anything else | 404 |
 
-## Expanding the ESLint configuration
+## Run it
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev        # development server
+npm run build      # production build + one HTML file per route
+npm run preview    # serve the production build
+npm run lint
+npm run test:e2e   # browser tests against the build (needs Google Chrome)
+```
+
+## How it is built
+
+React 19, React Router, Sass and Vite.
+
+- `src/data` holds all content. `site.js` also holds the metadata for every page.
+- `scripts/prerender.mjs` writes an HTML file with its own title, description and social tags for each route, plus `404.html`, `sitemap.xml` and `robots.txt`. Static hosts can then serve every URL without rewrite rules.
+- `tools/renderer` contains the Three.js scenes behind the product and room images. It is not part of the site build.
+
+Image sources and licences are in [CREDITS.md](CREDITS.md).

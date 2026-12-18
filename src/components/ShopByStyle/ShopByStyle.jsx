@@ -1,113 +1,40 @@
-import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import Dots from "../Dots/Dots";
+import Img from "../Img/Img";
+import { COLLECTIONS } from "../../data/collections";
 import useScrollAnimation from "../../hooks/useScrollAnimation";
+import useSlider from "../../hooks/useSlider";
 import "./ShopByStyle.scss";
 
-const slides = [
-  {
-    id: "modern-traditional",
-    label: "Modern Traditional",
-    desc: "Austen offers a clean, timeless blend of modern and traditional style for a comfortable, beautiful home.",
-  },
-  {
-    id: "japandi",
-    label: "Japandi",
-    desc: "A blend of Japanese and Scandinavian aesthetics featuring minimalism and natural materials.",
-  },
-  {
-    id: "midcentury",
-    label: "Mid-Century",
-    desc: "Mid-century style mixes clean lines, warm woods, and simple geometric forms.",
-  },
-  {
-    id: "community",
-    label: "Community",
-    desc: "Helping others establish a feeling of home is central",
-  },
-];
+const PIECES = {
+  "modern-traditional": "products/wren-loveseat-1",
+  japandi: "products/kiri-slatted-cabinet-1",
+  "mid-century": "products/ines-lounge-chair-1",
+  "soft-minimal": "products/kumo-armchair-1",
+};
 
 export default function ShopByStyle() {
-  const trackRef = useRef(null);
-  const [active, setActive] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeft, setScrollLeft] = useState(0);
-  const [animRef, isVisible] = useScrollAnimation({ threshold: 0.2 });
-
-  const onScroll = () => {
-    const t = trackRef.current;
-    if (!t || !t.children?.length) return;
-    const slideW = t.children[0].getBoundingClientRect().width;
-    const idx = Math.round(t.scrollLeft / slideW);
-    setActive(Math.max(0, Math.min(slides.length - 1, idx)));
-  };
-
-  const handleMouseDown = (e) => {
-    setIsDragging(true);
-    setStartX(e.pageX - trackRef.current.offsetLeft);
-    setScrollLeft(trackRef.current.scrollLeft);
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  const handleMouseMove = (e) => {
-    if (!isDragging) return;
-    e.preventDefault();
-    const x = e.pageX - trackRef.current.offsetLeft;
-    const walk = (x - startX) * 2;
-    trackRef.current.scrollLeft = scrollLeft - walk;
-  };
-
-  const handleTouchStart = (e) => {
-    setStartX(e.touches[0].pageX - trackRef.current.offsetLeft);
-    setScrollLeft(trackRef.current.scrollLeft);
-  };
-
-  const handleTouchMove = (e) => {
-    const x = e.touches[0].pageX - trackRef.current.offsetLeft;
-    const walk = (x - startX) * 2;
-    trackRef.current.scrollLeft = scrollLeft - walk;
-  };
+  const [animRef, isVisible] = useScrollAnimation();
+  const { ref, active, goTo, trackProps } = useSlider(COLLECTIONS.length);
 
   return (
-    <section className="sbs" ref={animRef}>
-      <div className="sbs__inner">
-        <h2 className={`sbs__title anim-text ${isVisible ? "visible" : ""}`}>Shop By Style</h2>
-
-        <div
-          className="sbs__slider"
-          ref={trackRef}
-          onScroll={onScroll}
-          onMouseDown={handleMouseDown}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          onMouseMove={handleMouseMove}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-        >
-          <div className="sbs__track">
-            {slides.map((slide, i) => (
-              <div className={`sbs__slide sbs__slide--${slide.id}`} key={i}>
-                <span className="sbs__label">{slide.label}</span>
-                <div className="sbs__main">
-                  <div className={`sbs__image sbs__image--${slide.id}`} />
-                  <div className="sbs__content">
-                    <p className="sbs__desc">{slide.desc}</p>
-                    <a href="#" className="sbs__link">Shop Now</a>
-                  </div>
-                </div>
+    <section className="sbs section wrap" ref={animRef}>
+      <h2 className={`h2 anim-text ${isVisible ? "visible" : ""}`}>Explore by Style</h2>
+      <ul className="sbs__track slider" ref={ref} {...trackProps}>
+        {COLLECTIONS.map((c, i) => (
+          <li className={`sbs__slide anim-text delay-${i + 1} ${isVisible ? "visible" : ""}`} key={c.slug}>
+            <Link to={`/collections/${c.slug}`} className="sbs__card">
+              <h3 className="sbs__label">{c.name}</h3>
+              <div className="sbs__image"><Img name={PIECES[c.slug]} alt="" sizes="(min-width: 1280px) 330px, (min-width: 768px) 45vw, 85vw" /></div>
+              <div className="sbs__content">
+                <p>{c.intro}</p>
+                <span className="link">View collection</span>
               </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="sbs__dots">
-          {slides.map((_, i) => (
-            <span key={i} className={`sbs__dot ${active === i ? "sbs__dot--active" : ""}`} />
-          ))}
-        </div>
-      </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Dots className="sbs__dots" labels={COLLECTIONS.map((c) => c.name)} active={active} onSelect={goTo} />
     </section>
   );
 }

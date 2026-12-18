@@ -1,0 +1,24 @@
+.wish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--charcoal);
+  transition: color 0.2s, transform 0.2s;
+
+  &:hover { color: var(--ochre); }
+  &:active { transform: scale(0.9); }
+
+  &--on {
+    color: var(--ochre);
+
+    .icon path { fill: currentColor; }
+  }
+
+  &--label {
+    width: auto;
+    height: 50px;
+    gap: 10px;
+  }
+}

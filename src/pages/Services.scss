@@ -1,0 +1,66 @@
+.svc {
+  &__hero { width: 100%; height: clamp(300px, 44vw, 680px); object-fit: cover; }
+
+  &__packages {
+    display: grid;
+    gap: 36px;
+    margin-top: 44px;
+
+    article { padding-top: 22px; border-top: 2px solid var(--charcoal); }
+    h3 { font-family: var(--font-playfair); font-size: 30px; line-height: 1.2; }
+  }
+  &__length { margin: 4px 0 16px; color: var(--ochre); }
+
+  &__steps {
+    display: grid;
+    gap: 28px;
+    margin-top: 44px;
+    counter-reset: step;
+
+    li { counter-increment: step; display: grid; grid-template-columns: 56px 1fr; align-content: start; }
+    li::before { content: counter(step); grid-row: 1 / 3; font-family: var(--font-playfair); font-size: 44px; line-height: 0.9; color: var(--ochre); }
+    h3 { font-size: 20px; font-weight: 600; }
+  }
+
+  @media (min-width: 768px) {
+    &__packages { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    &__steps { grid-template-columns: 1fr 1fr; gap: 48px 56px; }
+  }
+  @media (min-width: 1280px) { &__steps { grid-template-columns: repeat(4, 1fr); gap: 32px; } }
+}
+
+.brief {
+  &__inner { display: grid; gap: 48px; padding-top: 72px; padding-bottom: 72px; background: var(--cream); }
+
+  &__group {
+    margin-top: 32px;
+    border: 0;
+
+    legend { margin-bottom: 12px; font-size: 18px; font-weight: 600; }
+    div { display: flex; flex-wrap: wrap; gap: 10px; }
+    label { position: relative; cursor: pointer; }
+    input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    span { display: block; padding: 11px 18px; background: #fff; transition: background 0.2s, color 0.2s; }
+    label:hover span { background: var(--sand); }
+    input:checked + span { background: var(--charcoal); color: #fff; }
+    input:focus-visible + span { outline: 2px solid var(--charcoal); outline-offset: 3px; }
+  }
+
+  &__summary { margin-bottom: 24px; font-family: var(--font-playfair); font-size: clamp(24px, 2.4vw, 34px); line-height: 1.3; text-wrap: balance; }
+  &__tip { margin: 22px 0 32px; }
+  &__pieces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  &__total { margin-top: 24px; }
+
+  .pcard__body { grid-template-columns: 1fr; }
+  .pcard__price { grid-column: 1; }
+
+  @media (max-width: 479px) {
+    &__pieces { gap: 10px; }
+    .pcard__name { font-size: 15px; }
+    .pcard__finish, .pcard__wish { display: none; }
+  }
+
+  @media (min-width: 1024px) {
+    &__inner { grid-template-columns: 0.8fr 1fr; gap: 80px; padding-top: 100px; padding-bottom: 100px; }
+  }
+}

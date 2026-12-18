@@ -1,66 +1,41 @@
-import { useRef, useState } from "react";
-import useScrollAnimation from "../../hooks/useScrollAnimation";
+import { Link } from "react-router-dom";
+import Dots from "../Dots/Dots";
+import Icon from "../Icon/Icon";
+import Img from "../Img/Img";
+import useSlider from "../../hooks/useSlider";
 import "./Hero.scss";
 
+const HIGHLIGHTS = [
+  { title: "Dining Tables", desc: "More guests, more table", to: "/furniture?category=Tables" },
+  { title: "Warm Walnut", desc: "The Mid-Century collection", to: "/collections/mid-century" },
+  { title: "Quiet Corners", desc: "Ideas for small spaces", to: "/inspiration?room=Small+Spaces" },
+];
+
 export default function Hero() {
-  const trackRef = useRef(null);
-  const [active, setActive] = useState(0);
-  const [animRef, isVisible] = useScrollAnimation({ threshold: 0.2 });
-
-  const deals = [
-    { title: "Extendable Dining Table", desc: "More Guests, More Table", link: "#" },
-    { title: "WINTER DEALS", desc: "Savings That Sleigh", link: "#" },
-    { title: "New Arrivals", desc: "See Our Latest Designs", link: "#" },
-  ];
-
-  const goToSlide = (index) => {
-    const t = trackRef.current;
-    if (!t || !t.children?.length) return;
-    const gap = parseFloat(getComputedStyle(t).gap) || 0;
-    const slideW = t.children[0].getBoundingClientRect().width + gap;
-    t.scrollTo({ left: slideW * index, behavior: "smooth" });
-    setActive(index);
-  };
-
-  const handleWheel = (e) => {
-    e.preventDefault();
-    if (e.deltaY > 0) {
-      goToSlide(Math.min(active + 1, deals.length - 1));
-    } else {
-      goToSlide(Math.max(active - 1, 0));
-    }
-  };
+  const { ref, active, goTo, trackProps } = useSlider(HIGHLIGHTS.length);
 
   return (
-    <section className="hero" ref={animRef}>
-      <div className="hero__inner">
-        <div className={`hero__content ${isVisible ? "visible" : ""}`}>
-          <h2 className={`hero__title anim-text ${isVisible ? "visible" : ""}`}>Christmas Sales</h2>
-          <p className={`hero__sub anim-text delay-1 ${isVisible ? "visible" : ""}`}>~WEEKEND DEALS~</p>
-          <a href="#" className={`hero__btn anim-text delay-2 ${isVisible ? "visible" : ""}`}>Start Saving</a>
-        </div>
+    <section className="hero on-dark">
+      <Img className="hero__image" name="rooms/hero" alt="Dusky living room with ochre sofas, a brass arc lamp and a travertine table" eager />
+      <div className="hero__content">
+        <h1 className="hero__title">Quiet Rooms</h1>
+        <p className="hero__sub">An interior redesign concept</p>
+        <Link to="/furniture" className="btn btn--light hero__btn">Explore Furniture</Link>
+      </div>
 
-        <div className="hero__slider" onWheel={handleWheel}>
-          <div className="hero__track" ref={trackRef}>
-            {deals.map((d, i) => (
-              <div className="hero__card" key={i}>
-                <h3 className="hero__card-title">{d.title}</h3>
-                <strong className="hero__card-desc">{d.desc}</strong>
-                <a className="hero__card-icon" href={d.link} aria-label="Go to deal" />
-              </div>
-            ))}
-          </div>
-          <div className="hero__dots">
-            {deals.map((_, i) => (
-              <button
-                key={i}
-                className={`hero__dot ${active === i ? "active" : ""}`}
-                onMouseEnter={() => goToSlide(i)}
-                aria-label={`Go to slide ${i + 1}`}
-              />
-            ))}
-          </div>
-        </div>
+      <div className="hero__strip">
+        <ul className="hero__track slider" ref={ref} {...trackProps}>
+          {HIGHLIGHTS.map((item) => (
+            <li className="hero__card" key={item.title}>
+              <Link to={item.to}>
+                <strong className="hero__card-title">{item.title}</strong>
+                <span className="hero__card-desc">{item.desc}</span>
+                <span className="hero__card-icon"><Icon name="arrow" size={18} /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Dots className="hero__dots" labels={HIGHLIGHTS.map((h) => h.title)} active={active} onSelect={goTo} />
       </div>
     </section>
   );

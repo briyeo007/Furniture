@@ -1,62 +1,77 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
+import Icon from "../Icon/Icon";
+import { NAV } from "../../data/site";
+import { useWishlist } from "../../lib/wishlist";
 import "./Header.scss";
 
+// Layout remounts the header on every page change, which also closes the menu.
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const header = useRef(null);
+  const toggle = useRef(null);
+  const count = useWishlist().length;
 
-  const menuItems = [
-    { label: "About", href: "#about" },
-    { label: "Careers", href: "#careers" },
-    { label: "Feature Collection", href: "#feature-collection" },
-    { label: "Our Home", href: "#our-home" },
-    { label: "Shop by Collection", href: "#shop-by-collection" },
-    { label: "Support", href: "#support" },
-    { label: "Shop by Style", href: "#shop-by-style" },
-  ];
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+  useEffect(() => {
+    if (!isOpen) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => setIsOpen(false);
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        close();
+        toggle.current?.focus();
+      }
+      if (e.key !== "Tab") return;
+      const items = [...header.current.querySelectorAll("a, button")];
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? items.at(-1) : items[0]).focus();
+    };
+    document.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", close);
+    document.documentElement.classList.add("no-scroll");
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", close);
+      document.documentElement.classList.remove("no-scroll");
+    };
+  }, [isOpen]);
 
   return (
-    <header className={`header ${isMenuOpen ? "header--menu-open" : ""}`}>
-      <div className="header__inner">
-        <h1 className="header__logo">
-          <a href="#">
-            <span className="blind">LIVING SPACES</span>
-          </a>
-        </h1>
-        <div className="header__icons">
-          <a href="#" className="header__user" aria-label="User">
-            <span className="blind">login</span>
-          </a>
+    <header className={`header ${isOpen ? "header--open" : ""}`} ref={header}>
+      <div className="header__inner wrap">
+        <Link to="/" className="wordmark" aria-label="LIVING SPACES, home">LIVING SPACES</Link>
+
+        <nav id="site-nav" className="header__nav" aria-label="Main">
+          <ul className="header__list">
+            {NAV.map((item) => (
+              <li key={item.to}>
+                <NavLink to={item.to} className="header__link" onClick={() => setIsOpen(false)}>{item.label}</NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="header__tools">
+          <NavLink to="/wishlist" className="header__tool" aria-label={`Wishlist, ${count} ${count === 1 ? "item" : "items"}`}>
+            <Icon name="heart" size={24} />
+            {count > 0 && <span className="header__count" aria-hidden="true">{count}</span>}
+          </NavLink>
           <button
-            className={`header__menu ${isMenuOpen ? "header__menu--open" : ""}`}
-            aria-label="Menu"
-            onClick={toggleMenu}
+            type="button"
+            ref={toggle}
+            className="header__menu"
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            aria-controls="site-nav"
+            onClick={() => setIsOpen(!isOpen)}
           >
-            <span className="header__menu-bar"></span>
-            <span className="header__menu-bar"></span>
-            <span className="blind">menu</span>
+            <span /><span /><span />
           </button>
         </div>
       </div>
-
-      <nav className={`header__nav ${isMenuOpen ? "header__nav--open" : ""}`}>
-        <ul className="header__nav-list">
-          {menuItems.map((item, index) => (
-            <li key={index} className="header__nav-item">
-              <a href={item.href} className="header__nav-link">
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div
-        className={`header__overlay ${isMenuOpen ? "header__overlay--open" : ""}`}
-        onClick={toggleMenu}
-      />
+      <div className="header__overlay" onClick={() => setIsOpen(false)} />
     </header>
   );
 }

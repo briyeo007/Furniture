@@ -1,31 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function useScrollAnimation(options = {}) {
+// Reveals an element once. It stays visible afterwards, so content never
+// disappears again when the visitor scrolls back or prints the page.
+export default function useScrollAnimation({ threshold = 0.15, rootMargin = "0px" } = {}) {
   const ref = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setIsVisible(entry.isIntersecting);
+        if (!entry.isIntersecting) return;
+        setIsVisible(true);
+        observer.disconnect();
       },
-      {
-        threshold: options.threshold || 0.1,
-        rootMargin: options.rootMargin || "0px",
-      }
+      { threshold, rootMargin },
     );
-
     observer.observe(element);
-
-    return () => {
-      if (element) {
-        observer.unobserve(element);
-      }
-    };
-  }, [options.threshold, options.rootMargin]);
+    return () => observer.disconnect();
+  }, [threshold, rootMargin]);
 
   return [ref, isVisible];
 }
